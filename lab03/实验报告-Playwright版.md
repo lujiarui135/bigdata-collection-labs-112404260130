@@ -15,7 +15,7 @@
 
 > 四个阶段写在同一份报告中，最后统一提交一次。截图放在 `images/`，关键代码显示文件名、行号或单元位置，用红框标出，每项附2—3句话解释。只填写真实结果；未完成写明原因。截图、CSV和Notebook输出提交前脱敏，不展示登录凭据。
 
-对应[学生指导书](实验指导书-Playwright版.md)。单元1—2为第一阶段，3—6为第二阶段，7—9为第三阶段，10—12为第四阶段；单元13为选做。
+对应[学生指导书](实验指导书-Playwright版.md)。单元1—2为第一阶段，3—6为第二阶段，7—9为第三阶段，10—12为第四阶段；单元13附件下载为选做（本次未做），单元14导出公开CSV。
 
 ## 第一阶段：扫码登录（第1—2课时）
 
@@ -24,14 +24,14 @@
 - 使用的启动脚本：`install-visual.bat`（首次安装可视化增量包）→ `start-course-visual.bat`（启动课程容器与可视化桌面）；若已装过增量包，只需后者
 - 运行位置：Docker内JupyterLab的Notebook代码单元
 - 自己新建的Notebook文件名：`qqmail_lab03_playwright.ipynb`
-- 所选工具版本：1.62.0（与单元 1 打印结果核对，不一致按实际改）
+- 所选工具版本：1.62.0（与单元 1 打印结果一致）
 - 启动或依赖问题及处理：可视化增量包此前从未安装（缺 `.runtime` 与 `workspace/L07_L08_visual`），直接运行 `start-course-visual.bat` 会被要求先安装；按安装说明改为先双击 `install-visual.bat`（校验并导入 `images\` 下 1.34 GB 离线镜像），再双击 `start-course-visual.bat`。另外 Docker Desktop 未随脚本自动启动，手动启动后 Engine 正常，JupyterLab（8888）与可视化桌面（16080）均可用。
 
 **截图：** 环境成功运行和工具版本，注意遮挡可视化连接中的认证信息。
 
 ![环境与工具版本](images/shot_env.png)
 
-单元 1 打印 `Playwright 版本：1.62.0`、`已保存登录态：True`；单元 2 打印 `登录成功` 与 `列表已就绪`。版本与课程镜像 `requirements.lock` 一致。
+单元 1 打印 `Playwright 版本：1.62.0`；单元 2 打印 `登录成功` 与 `列表已就绪`（登录态写入 `state.json` 后，再运行单元 1 会打印 `已保存登录态： True`，无需二次扫码）。版本与课程镜像 `requirements.lock` 一致。
 
 ### 2. 扫码与登录判断
 
@@ -112,7 +112,7 @@
 - [x] 10封普通邮件采集、CSV保存和核对完成。
 - [x] 源码、原始数据、截图和本报告已在本地保存。
 
-未完成项与下一次需要继续的工作：本阶段无未完成项。四阶段已在课程可视化 JupyterLab 中按单元 1→3→3.1→2→4—6 顺序运行通过，实测条数、样本核对与脱敏截图均已回填。
+未完成项与下一次需要继续的工作：本阶段无未完成项。四阶段已在课程可视化 JupyterLab 中按单元 1→2→3→3.1→4—6 顺序运行通过，实测条数、样本核对与脱敏截图均已回填。
 
 ## 第三阶段：滚动采集与邮件ID去重（第5—6课时）
 
@@ -172,7 +172,7 @@
 ### 1. 进入详情并返回
 
 - 试采CSV本地路径：`private_data/mail_details_trial.csv`（仅本地核对，不要求提交）
-- 先行测试的3封邮件代号：`ZC0008_On_NvB6MPDku7msAxkN5O10`、`ZC0008_F1LNvB6MPDku7msAffsDW10`、`ZC0008_ruvNvB6MPDku7msAf~Uw_10`（正文长度 845、796、796）
+- 先行测试的3封邮件代号：`ZC0008_On_NvB6MPDku7msAxkN5O10`、`ZC0008_F1LNvB6MPDku7msAffsDW10`、`ZC0008_ruvNvB6MPDku7msAf~Uw_10`（正文长度 796、747、747）
 - 点击详情的定位方式：`get_row(mail_id).locator(SUBJECT_CSS).click()`（单元 10）
 - 正文容器选择器：`.detail-content-box`（单元 10 的 `CONTENT_CSS`）。新版把正文渲染在闭合 shadow DOM（`.xmail-html-render-shadow-wrap`）里，`shadowRoot` 为 `null`、`inner_text()` 返回空串，因此单元 10 改用 CDP `DOM.getDocument(pierce=True)` 穿透后按文本节点拼接
 - 返回列表和恢复位置的方法：`finally` 中 `get_by_text(BACK_TEXT, exact=True).click()` 返回，再用 `evaluate("(box, value) => box.scrollTop = value", top)` 恢复进入详情前的滚动位置
@@ -190,22 +190,22 @@
 - 正文CSV列数及表头（应为7列：邮件ID、发件人、邮箱、主题、时间、正文、附件文件）：7 列，`DETAIL_COLUMNS = PAGE_COLUMNS + ["正文", "附件文件"]`
 - 实际保存正文记录数：19
 - 有可见文字的正文数：19
-- 空正文或失败数及原因：0。19 封均为文本邮件，取到的最小正文 796 字、最大 6074 字，平均 3292.9 字
+- 空正文或失败数及原因：0。19 封均为文本邮件，取到的最小正文 747 字、最大 6025 字，平均 3225.4 字
 - 与阶段3邮件ID范围不同的原因（相同时写"一致"）：一致。阶段 2 的 10 封是同一列表的前 10 条，阶段 3、4 各采 19 条，ID 集合完全相同
 - 原始CSV：`private_data/mail_details.csv`
 - 公开CSV：`data/mail_details_public.csv`
 
 | 样本 | 邮件代号 | 正文实际字符数          | 与详情可见文字是否一致 | 返回后能否继续 |
 | -- | ---- | ---------------- | ----------- | ------- |
-| 1  | ZC0008_On_NvB6MPDku7msAxkN5O10 | 845 | 一致 | 能，返回后继续采完后续 18 封 |
-| 2  | ZC0008_F1LNvB6MPDku7msAffsDW10 | 796 | 一致 | 能 |
-| 3  | ZC0008_ruvNvB6MPDku7msAf~Uw_10 | 796 | 一致 | 能 |
+| 1  | ZC0008_On_NvB6MPDku7msAxkN5O10 | 796 | 一致 | 能，返回后继续采完后续 18 封 |
+| 2  | ZC0008_F1LNvB6MPDku7msAffsDW10 | 747 | 一致 | 能 |
+| 3  | ZC0008_ruvNvB6MPDku7msAf~Uw_10 | 747 | 一致 | 能 |
 
 **截图：** CSV回读数量、正文长度及脱敏后的正文核对样本。不要展示私人正文原文。
 
 ![正文统计与公开 CSV](images/shot_body.png)
 
-上为单元 12 的统计（正文CSV记录数 19、重复ID数 0、正文非空 19、平均长度 3292.9），下为单元 14 导出三份公开 CSV 的行数；正文在公开表中只保留「【正文已脱敏，原 N 字】」。
+上为单元 12 的统计（正文CSV记录数 19、重复ID数 0、正文非空 19、平均长度 3225.4），下为单元 14 导出三份公开 CSV 的行数；正文在公开表中只保留「【正文已脱敏，原 N 字】」。
 
 说明：怎样确认保存的是正文，而不是主题、摘要或整个页面？正文含换行时怎样统计邮件记录数？
 
@@ -226,7 +226,7 @@
 
 ## 问题与解决
 
-- 遇到的问题、定位过程、修改及实测结果（没有可写"无"）：三处实测问题。(1) 登录判断失效：按旧版「收件箱」文字 `wait_for` 空等 10 分钟超时，日志显示页面地址已是 `wx.mail.qq.com`，说明人早已登录成功；改为 `wait_for_url` 判断地址跳转后一次通过，并把登录态存 `state.json` 免去重复扫码。(2) 正文取不到：`.detail-content-box` 的 `inner_text()` 恒为空，探测发现正文在闭合 shadow DOM（`shadowRoot === null`），改用 CDP `DOM.getDocument(pierce=True)` 递归收集文本节点，单封从 0 字恢复到 845 字。(3) 只采到 8 封：新版列表虚拟滚动一屏仅渲染 8 行，单元 5 原写法不加滚动，补「不足 10 封时滚一屏再取」的循环后达到 10 封；同批还发现 CSV 里正文换行导致行数虚高，改为拼接时压成单行。
+- 遇到的问题、定位过程、修改及实测结果（没有可写"无"）：三处实测问题。(1) 登录判断失效：按旧版「收件箱」文字 `wait_for` 空等 10 分钟超时，日志显示页面地址已是 `wx.mail.qq.com`，说明人早已登录成功；改为 `wait_for_url` 判断地址跳转后一次通过，并把登录态存 `state.json` 免去重复扫码。(2) 正文取不到：`.detail-content-box` 的 `inner_text()` 恒为空，探测发现正文在闭合 shadow DOM（`shadowRoot === null`），改用 CDP `DOM.getDocument(pierce=True)` 递归收集文本节点，单封从 0 字恢复到 796 字。(3) 只采到 8 封：新版列表虚拟滚动一屏仅渲染 8 行，单元 5 原写法不加滚动，补「不足 10 封时滚一屏再取」的循环后达到 10 封；同批还发现 CSV 里正文换行导致行数虚高，改为拼接时压成单行。
 - 尚未解决的问题或未完成步骤（没有可写"无"）：无。附件下载为选做，按「未选做」处理，`DOWNLOAD_ATTACHMENTS` 保持 `False`。
 
 ## 思考题
@@ -242,7 +242,7 @@
    答：列表页只给发件人、主题、时间等摘要字段，正文要点开详情、从正文容器 `.detail-content-box`（`CONTENT_CSS`，闭合 shadow DOM 内）读取；列表里的文字是截断摘要，不能当正文。返回列表后页面会重新渲染，之前保存的 locator 会失效，所以 `finally` 里先点 `Back`、等列表回来、恢复 `scrollTop`，再用 `get_row(mail_id)` 按 ID 重新构造定位器并 `wait_for(state="attached")`；`get_ids()` 每批重新读取整批 ID，而不是复用旧元素对象，这样滚动、翻批都不会漏采或错采——实测 19 封正文全部取到、0 条失败。
 4. 结合所选工具，说明一次真实问题的定位与修改。若使用AI，写明哪些建议经过自己的运行核对。
 
-   答：最典型的一次是正文取不到。现象是单元 11 打印的正文长度全为 0，但截图里正文清晰可见。定位过程：先用 `inner_text()` 换 `.detail-content-box`、`.mail-detail-content`、`.detail-content-box` 三个候选容器，长度仍为 0；再把容器 `outerHTML` 打出来，只剩 `<div class="xmail-html-render-shadow-wrap"><div></div></div>`；在页面里读 `shadowRoot` 得到 `null`，确认是闭合 shadow DOM，常规选择器与 `inner_text()` 都穿透不了。改为 `.evaluate` 调 CDP `DOM.getDocument({depth:-1, pierce:true})`，递归收集目标容器子树（含 `shadowRoots`）的文本节点，单封立刻取到 845 字，复测 19 封全部非空。本次 Notebook 由 AI 按指导书补全填空框架、并按新版页面结构改写选择器与取数逻辑；上述三处修改均在课程容器里逐单元实际运行、按真实输出核对后才写入本报告，报告中的条数、批次日志、正文长度均取自 Notebook 的真实输出。
+   答：最典型的一次是正文取不到。现象是单元 11 打印的正文长度全为 0，但截图里正文清晰可见。定位过程：先用 `inner_text()` 换 `.detail-content-box`、`.mail-detail-content`、`.detail-content-box` 三个候选容器，长度仍为 0；再把容器 `outerHTML` 打出来，只剩 `<div class="xmail-html-render-shadow-wrap"><div></div></div>`；在页面里读 `shadowRoot` 得到 `null`，确认是闭合 shadow DOM，常规选择器与 `inner_text()` 都穿透不了。改为 `.evaluate` 调 CDP `DOM.getDocument({depth:-1, pierce:true})`，递归收集目标容器子树（含 `shadowRoots`）的文本节点，单封立刻取到 796 字，复测 19 封全部非空。本次 Notebook 由 AI 按指导书补全填空框架、并按新版页面结构改写选择器与取数逻辑；上述三处修改均在课程容器里逐单元实际运行、按真实输出核对后才写入本报告，报告中的条数、批次日志、正文长度均取自 Notebook 的真实输出。
 
 ## 最终统一提交检查
 
