@@ -1,6 +1,6 @@
 # 实验四报告：古诗词采集（Scrapy版）
 
-- 班级：数据241
+- 班级：数据1241
 - 姓名：鲁嘉睿
 - 学号：112404260130
 - 实验总学时：4课时（每阶段1课时）
@@ -11,7 +11,7 @@
 - Python、Scrapy、MySQL实际版本：Python 3.12.3、Scrapy 2.19.0、MySQL 8.4.11（另有 pymysql 1.2.0、pandas 3.0.5）
 - GitHub原作业仓库链接：https://github.com/lujiarui135/bigdata-collection-labs-112404260130
 
-对应[实验指导书](实验指导书-Scrapy版.md)。四阶段填写这一份报告，最后统一提交。截图放入 `images/`，显示文件名或Notebook单元位置，框出关键代码并用2—3句话解释。只填写真实结果；未完成时填写实际报错和原因。连接密码及认证信息打码。
+对应实验指导书的四阶段要求。四阶段填写这一份报告，最后统一提交。截图放入 `images/`，显示文件名或Notebook单元位置，框出关键代码并用2—3句话解释。只填写真实结果；未完成时填写实际报错和原因。连接密码及认证信息打码。
 
 > 本实验全部在课程 Docker 的 JupyterLab 中完成：Terminal 运行 Scrapy，`实验核对.ipynb` 负责 CSV/JSON/数据库回读核对。爬虫没有在 Notebook 中启动。
 
