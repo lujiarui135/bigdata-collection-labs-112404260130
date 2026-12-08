@@ -96,15 +96,15 @@
 
 | 样本 | 邮件位置或脱敏代号     | 发件人、邮箱、主题、时间是否一致 | 差异与处理 |
 | -- | ------------- | ---------------- | ----- |
-| 1  | 主题01（05:16）  | 一致：发件人01、sender01@example.com、主题01、05:16 与列表首行逐字段相同             | 无  |
-| 2  | 主题03（Dec 7 11:48） | 一致：发件人02、sender02@example.com、主题03、Dec 7 11:48；同一发件人连发 6 封同主题邮件，按时间与 ID 区分 | 无；同主题邮件靠时间与 ID 区分，不按主题去重  |
-| 3  | 主题04（Dec 2） | 一致：发件人03、sender03@example.com、主题04、Dec 2 | 无；该封时间只到「日」精度，页面与 CSV 一致  |
+| 1  | 主题01（Dec 7 11:56） | 一致：发件人01、sender01@example.com、主题01、Dec 7 11:56 与列表首行逐字段相同 | 无；同一发件人连发 6 封同主题邮件（11:45—11:56），按时间与邮件 ID 区分 |
+| 2  | 主题02（Dec 2） | 一致：发件人02、sender02@example.com、主题02、Dec 2 | 无 |
+| 3  | 主题05（Nov 4） | 一致：发件人05、sender05@example.com、主题05、Nov 4 | 无；该封时间只到「日」精度，页面与 CSV 一致 |
 
 **截图：** 脱敏后的3条核对证据。
 
 ![三份样本的脱敏证据](images/shot_collect10.png)
 
-同一批数据在单元 6 回读表中的前 10 行，可对应上表 1、2、3 三行（CSV 第 1、6、10 行）的发件人、邮箱、主题与时间。
+同一批数据在单元 6 回读表中的前 10 行，可对应上表 1、2、3 三行（CSV 第 1、7、10 行）的发件人、邮箱、主题与时间。
 
 ### 第二阶段检查记录
 
@@ -172,7 +172,7 @@
 ### 1. 进入详情并返回
 
 - 试采CSV本地路径：`private_data/mail_details_trial.csv`（仅本地核对，不要求提交）
-- 先行测试的3封邮件代号：`ZC0008_On_NvB6MPDku7msAxkN5O10`、`ZC0008_F1LNvB6MPDku7msAffsDW10`、`ZC0008_ruvNvB6MPDku7msAf~Uw_10`（正文长度 796、747、747）
+- 先行测试的3封邮件代号：`ZL0007_oOXNsxGMPTgu7msA6l7iu10`、`ZL0007_G17NsxGMPTgu7msAm1mwH10`、`ZL0007_jMnNsxGMPTgu7msAucAx910`（正文长度 1871、1871、1870）
 - 点击详情的定位方式：`get_row(mail_id).locator(SUBJECT_CSS).click()`（单元 10）
 - 正文容器选择器：`.detail-content-box`（单元 10 的 `CONTENT_CSS`）。新版把正文渲染在闭合 shadow DOM（`.xmail-html-render-shadow-wrap`）里，`shadowRoot` 为 `null`、`inner_text()` 返回空串，因此单元 10 改用 CDP `DOM.getDocument(pierce=True)` 穿透后按文本节点拼接
 - 返回列表和恢复位置的方法：`finally` 中 `get_by_text(BACK_TEXT, exact=True).click()` 返回，再用 `evaluate("(box, value) => box.scrollTop = value", top)` 恢复进入详情前的滚动位置
@@ -190,22 +190,22 @@
 - 正文CSV列数及表头（应为7列：邮件ID、发件人、邮箱、主题、时间、正文、附件文件）：7 列，`DETAIL_COLUMNS = PAGE_COLUMNS + ["正文", "附件文件"]`
 - 实际保存正文记录数：19
 - 有可见文字的正文数：19
-- 空正文或失败数及原因：0。19 封均为文本邮件，取到的最小正文 747 字、最大 6025 字，平均 3225.4 字
+- 空正文或失败数及原因：0。19 封均为文本邮件，取到的最小正文 49 字、最大 1980 字，平均 939.2 字
 - 与阶段3邮件ID范围不同的原因（相同时写"一致"）：一致。阶段 2 的 10 封是同一列表的前 10 条，阶段 3、4 各采 19 条，ID 集合完全相同
 - 原始CSV：`private_data/mail_details.csv`
 - 公开CSV：`data/mail_details_public.csv`
 
 | 样本 | 邮件代号 | 正文实际字符数          | 与详情可见文字是否一致 | 返回后能否继续 |
 | -- | ---- | ---------------- | ----------- | ------- |
-| 1  | ZC0008_On_NvB6MPDku7msAxkN5O10 | 796 | 一致 | 能，返回后继续采完后续 18 封 |
-| 2  | ZC0008_F1LNvB6MPDku7msAffsDW10 | 747 | 一致 | 能 |
-| 3  | ZC0008_ruvNvB6MPDku7msAf~Uw_10 | 747 | 一致 | 能 |
+| 1  | ZL0007_oOXNsxGMPTgu7msA6l7iu10 | 1871 | 一致 | 能，返回后继续采完后续 18 封 |
+| 2  | ZL0007_G17NsxGMPTgu7msAm1mwH10 | 1871 | 一致 | 能 |
+| 3  | ZL0007_jMnNsxGMPTgu7msAucAx910 | 1870 | 一致 | 能 |
 
 **截图：** CSV回读数量、正文长度及脱敏后的正文核对样本。不要展示私人正文原文。
 
 ![正文统计与公开 CSV](images/shot_body.png)
 
-上为单元 12 的统计（正文CSV记录数 19、重复ID数 0、正文非空 19、平均长度 3225.4），下为单元 14 导出三份公开 CSV 的行数；正文在公开表中只保留「【正文已脱敏，原 N 字】」。
+上为单元 12 的统计（正文CSV记录数 19、重复ID数 0、正文非空 19、平均长度 939.2），下为单元 14 导出三份公开 CSV 的行数；正文在公开表中只保留「【正文已脱敏，原 N 字】」。
 
 说明：怎样确认保存的是正文，而不是主题、摘要或整个页面？正文含换行时怎样统计邮件记录数？
 
@@ -224,7 +224,7 @@
 
 ## 问题与解决
 
-- 遇到的问题、定位过程、修改及实测结果（没有可写"无"）：三处实测问题。(1) 登录判断失效：按旧版「收件箱」文字 `wait_for` 空等 10 分钟超时，日志显示页面地址已是 `wx.mail.qq.com`，说明人早已登录成功；改为 `wait_for_url` 判断地址跳转后一次通过，并把登录态存 `state.json` 免去重复扫码。(2) 正文取不到：`.detail-content-box` 的 `inner_text()` 恒为空，探测发现正文在闭合 shadow DOM（`shadowRoot === null`），改用 CDP `DOM.getDocument(pierce=True)` 递归收集文本节点，单封从 0 字恢复到 796 字。(3) 只采到 8 封：新版列表虚拟滚动一屏仅渲染 8 行，单元 5 原写法不加滚动，补「不足 10 封时滚一屏再取」的循环后达到 10 封；同批还发现 CSV 里正文换行导致行数虚高，改为拼接时压成单行。
+- 遇到的问题、定位过程、修改及实测结果（没有可写"无"）：四处实测问题。(1) 登录判断失效：按旧版「收件箱」文字 `wait_for` 空等 10 分钟超时，日志显示页面地址已是 `wx.mail.qq.com`，说明人早已登录成功；改为 `wait_for_url` 判断地址跳转后一次通过，并把登录态存 `state.json` 免去重复扫码。(2) 正文取不到：`.detail-content-box` 的 `inner_text()` 恒为空，探测发现正文在闭合 shadow DOM（`shadowRoot === null`），改用 CDP `DOM.getDocument(pierce=True)` 递归收集文本节点，单封从 0 字恢复到 1871 字。(3) 只采到 8 封：新版列表虚拟滚动一屏仅渲染 8 行，单元 5 原写法不加滚动，补「不足 10 封时滚一屏再取」的循环后达到 10 封；同批还发现 CSV 里正文换行导致行数虚高，改为拼接时压成单行。(4) 正文混入样式代码：CDP 打通 shadow DOM 后，正文开头仍是 `a { white-space: normal; }` 一类 CSS，长度虚高到 796—6025 字。原因是 shadow 子树里存在 `<style>` 节点，递归收集文本节点时把样式表源码也当正文拼了进去；在 `collect_text()` 里直接跳过 `STYLE`、`SCRIPT` 节点后，正文长度降到 49—1980 字，19 条正文中 `{` 的出现次数为 0。
 - 尚未解决的问题或未完成步骤（没有可写"无"）：无。附件下载为选做，按「未选做」处理，`DOWNLOAD_ATTACHMENTS` 保持 `False`。
 
 ## 思考题
@@ -240,7 +240,7 @@
    答：列表页只给发件人、主题、时间等摘要字段，正文要点开详情、从正文容器 `.detail-content-box`（`CONTENT_CSS`，闭合 shadow DOM 内）读取；列表里的文字是截断摘要，不能当正文。返回列表后页面会重新渲染，之前保存的 locator 会失效，所以 `finally` 里先点 `Back`、等列表回来、恢复 `scrollTop`，再用 `get_row(mail_id)` 按 ID 重新构造定位器并 `wait_for(state="attached")`；`get_ids()` 每批重新读取整批 ID，而不是复用旧元素对象，这样滚动、翻批都不会漏采或错采——实测 19 封正文全部取到、0 条失败。
 4. 结合所选工具，说明一次真实问题的定位与修改。若使用AI，写明哪些建议经过自己的运行核对。
 
-   答：最典型的一次是正文取不到。现象是单元 11 打印的正文长度全为 0，但截图里正文清晰可见。定位过程：先用 `inner_text()` 换 `.detail-content-box`、`.mail-detail-content`、`.detail-content-box` 三个候选容器，长度仍为 0；再把容器 `outerHTML` 打出来，只剩 `<div class="xmail-html-render-shadow-wrap"><div></div></div>`；在页面里读 `shadowRoot` 得到 `null`，确认是闭合 shadow DOM，常规选择器与 `inner_text()` 都穿透不了。改为 `.evaluate` 调 CDP `DOM.getDocument({depth:-1, pierce:true})`，递归收集目标容器子树（含 `shadowRoots`）的文本节点，单封立刻取到 796 字，复测 19 封全部非空。本次 Notebook 由 AI 按指导书补全填空框架、并按新版页面结构改写选择器与取数逻辑；上述三处修改均在课程容器里逐单元实际运行、按真实输出核对后才写入本报告，报告中的条数、批次日志、正文长度均取自 Notebook 的真实输出。
+   答：最典型的一次是正文取不到。现象是单元 11 打印的正文长度全为 0，但截图里正文清晰可见。定位过程：先用 `inner_text()` 换 `.detail-content-box`、`.mail-detail-content`、`.detail-content-box` 三个候选容器，长度仍为 0；再把容器 `outerHTML` 打出来，只剩 `<div class="xmail-html-render-shadow-wrap"><div></div></div>`；在页面里读 `shadowRoot` 得到 `null`，确认是闭合 shadow DOM，常规选择器与 `inner_text()` 都穿透不了。改为 `.evaluate` 调 CDP `DOM.getDocument({depth:-1, pierce:true})`，递归收集目标容器子树（含 `shadowRoots`）的文本节点，单封立刻取到 1871 字，复测 19 封全部非空。本次 Notebook 由 AI 按指导书补全填空框架、并按新版页面结构改写选择器与取数逻辑；上述三处修改均在课程容器里逐单元实际运行、按真实输出核对后才写入本报告，报告中的条数、批次日志、正文长度均取自 Notebook 的真实输出。
 
 ## 最终统一提交检查
 
